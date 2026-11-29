@@ -159,6 +159,13 @@ en klik **▶ Starten**.
 - Eén programma tegelijk: `smartmonitor.py` weigert te starten als er al een `smartmonitor.py` loopt (dashboard of
   ops). Sluit ook de kassa- of ops-pagina die het schermpje via de browser aanstuurt: twee schrijvers verknoeien het
   opladen van het thema.
+- Verdwijnt het schermpje even terwijl dit programma zelf niets oplaadt, dan stuurt het niets meer tot het weet wat er
+  gebeurt. Komt het terug en blijft het 45 s rustig (kabel even uit), dan gaat het gewoon verder. Herstart het nog een
+  keer en is het binnen 5 s vanzelf terug, dan zette een ander programma er een thema op (het minischerm in de browser
+  of de kassa): dit programma stopt dan met een melding, zodat het dat opladen niet kapotmaakt. De volgende start zet
+  zijn eigen thema er weer op. Trek je zelf de kabel uit, wacht dan ongeveer 10 s voor je hem terugsteekt.
+- Bij het starten kijkt het eerst 30 s of geen ander programma er net een thema op zet; pas daarna stuurt het iets.
+  Met `--upload` niet: dan neem je het schermpje bewust over.
 - Het gewone dashboard (`start-scherm.cmd` zonder `ops`) zet daarna zijn eigen thema terug; omgekeerd ook.
 - Een nieuwe winkel of een andere naam: het thema gaat vanzelf opnieuw op het schermpje. Tot 10 namen; de 10de heet
   dan "Andere winkels" en de teller (11/12) zegt welke het is.
@@ -182,16 +189,24 @@ en klik **▶ Starten**.
   `.venv\Scripts\python.exe smartmonitor.py …` in de map van de schermtool. Geef de sleutel met `--key` zonder
   waarde: dan vraagt het ernaar en staat ze niet op het scherm.
 - **"Schermpje niet gevonden"**: kijk met `smartmonitor.py devices`; andere software afsluiten; ander USB-poortje.
-- **Klok blijft op 12:00:00 / 2022-01-01 en er verandert niets**: het schermpje hangt (gebeurt soms na het
-  opstarten van de pc). Trek het uit en steek het terug in.
+- **Klok blijft op 12:00:00 / 2022-01-01 en er verandert niets**: net gestart? Het programma kijkt eerst 30 s (en na
+  een melding 45 s) of geen ander programma een thema oplaadt; wacht dat af. Verandert er daarna nog niets, dan hangt
+  het schermpje (gebeurt soms na het opstarten van de pc): trek het uit, wacht ongeveer 10 s en steek het terug in.
+  Sneller terugsteken (binnen 5 s) lijkt op het herstarten bij een thema van een ander programma.
 - **Opladen mislukt**: uittrekken, terug insteken, `smartmonitor.py upload`.
+- **Zwart scherm met "boot" linksboven, en het blijft zo**: een thema werd niet afgemaakt, meestal omdat twee
+  programma's het schermpje tegelijk aanstuurden. Laat er één over (dit programma, of de minischerm- of kassapagina),
+  trek het schermpje uit, steek het terug in en zet het thema er opnieuw op: hier met `start-scherm.cmd ops --upload`,
+  in de browser met *Thema opnieuw opzetten*.
 
 ## Tests
 
 ```powershell
-.venv\Scripts\python.exe -m unittest tests.library.smartmonitor.test_smartmonitor tests.library.smartmonitor.test_ops tests.library.smartmonitor.test_link -v
+.venv\Scripts\python.exe -m unittest tests.library.smartmonitor.test_smartmonitor tests.library.smartmonitor.test_ops tests.library.smartmonitor.test_link tests.library.smartmonitor.test_watch -v
 ```
 
 38 tests met een nagebootst schermpje (YMODEM-ontvanger die elk blok controleert), het themaformaat, de voorvertoning,
 foutmeldingen en de waarden; 27 voor `ops` (beurtrol en rood, het thema in alle vier de standen, de verbinding met ops
-met een lokale testserver, opnieuw opladen bij een nieuwe winkel, één programma tegelijk).
+met een lokale testserver, opnieuw opladen bij een nieuwe winkel, één programma tegelijk); 18 voor een ander programma
+dat een thema oplaadt (kabel even uit, wiebelende stekker, twee herstarts = stoppen, 30 s kijken bij het starten, en
+dat `run` en `ops` dat ook echt doen).
